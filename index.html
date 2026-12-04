@@ -1,0 +1,970 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LAM - Gestão de Bilhetes</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef3f8 0%, #f7f9fc 100%);
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #063b70 0%, #0a5aa8 60%, #c8102e 130%);
+            color: white;
+            padding: 45px 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+            font-size: 2.2em;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #c8102e, #a30c25);
+            padding: 12px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px #00000030;
+        }
+
+        nav button {
+            background: white;
+            color: #063b70;
+            border: none;
+            padding: 11px 22px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.25s ease;
+        }
+
+        nav button:hover {
+            background: #063b70;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000015;
+        }
+
+        h2 {
+            color: #063b70;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #063b70;
+            border-color: transparent;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #c8102e, #a30c25);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.25s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px #c8102e55;
+        }
+
+        .pagina {
+            display: none;
+        }
+
+        .pagina.ativa {
+            display: block;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            padding: 18px;
+            background: #eef3f8;
+            border-radius: 5px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .mensagem {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            color: green;
+        }
+
+        .erro {
+            color: #c8102e;
+        }
+
+        footer {
+            background: #063b70;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                width: 95%;
+                padding: 18px;
+            }
+
+            nav button {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+
+        /* GALERIA DE IMAGENS */
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .cartao {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px #00000018;
+            background: white;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cartao:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px #063b7030;
+        }
+
+        .cartao img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cartao p {
+            padding: 14px;
+            font-weight: bold;
+            color: #063b70;
+            text-align: center;
+        }
+
+        .hero-img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px #00000025;
+        }
+
+        .hero-banner {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px #00000030;
+        }
+
+        .hero-banner img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-banner .hero-texto {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 25px;
+            background: linear-gradient(transparent, #063b70ee);
+            color: white;
+        }
+
+        .hero-banner .hero-texto h2 {
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .atalhos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .atalho {
+            background: linear-gradient(135deg, #063b70, #0a5aa8);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .atalho:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px #063b7055;
+        }
+
+        .atalho strong {
+            display: block;
+            font-size: 1.05em;
+            margin-bottom: 6px;
+        }
+
+        .atalho span {
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        /* SLIDER */
+        .slider {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px #00000030;
+            margin-bottom: 25px;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 340px;
+            object-fit: cover;
+        }
+
+        .slide.ativa {
+            display: block;
+        }
+
+        .slide-legenda {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 18px 25px;
+            background: linear-gradient(transparent, #063b70dd);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ffffffcc;
+            color: #063b70;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1.4em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-btn:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .slider-btn.ant {
+            left: 12px;
+        }
+
+        .slider-btn.prox {
+            right: 12px;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #ffffff88;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .dot.ativa {
+            background: white;
+        }
+
+        @media print {
+            header, nav, footer, .nao-imprimir {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                width: 100%;
+                box-shadow: none;
+            }
+
+            #resultado {
+                background: white;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>LAM - Linhas Aéreas de Moçambique</h1>
+    <p>Portal de Gestão e Consulta de Bilhetes</p>
+</header>
+
+<nav class="nao-imprimir">
+    <button onclick="mostrar('inicio')">Início</button>
+    <button onclick="mostrar('cadastro')">Cadastrar Bilhete</button>
+    <button onclick="mostrar('consulta')">Consultar Bilhete</button>
+    <button onclick="mostrar('destinos')">Destinos</button>
+</nav>
+
+<div class="container">
+
+    <section id="inicio" class="pagina ativa">
+
+        <div class="hero-banner">
+            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1400&q=80"
+                 alt="Avião LAM sobre Moçambique">
+            <div class="hero-texto">
+                <h2>Voe com a LAM</h2>
+                <p>Descubra Moçambique de norte a sul — do Índico às montanhas do interior.</p>
+            </div>
+        </div>
+
+        <h2>Bem-vindo à LAM</h2>
+
+        <p>
+            Portal demonstrativo para registo,
+            armazenamento e consulta de bilhetes.
+            Ligue-se às principais cidades e regiões
+            do interior de Moçambique.
+        </p>
+
+        <div class="atalhos">
+            <div class="atalho" onclick="mostrar('cadastro')">
+                <strong>Comprar Bilhete</strong>
+                <span>Registe a sua reserva</span>
+            </div>
+            <div class="atalho" onclick="mostrar('consulta')">
+                <strong>Consultar Bilhete</strong>
+                <span>Verifique a sua viagem</span>
+            </div>
+            <div class="atalho" onclick="mostrar('destinos')">
+                <strong>Explorar Destinos</strong>
+                <span>Interiores e praias</span>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="cadastro" class="pagina">
+
+        <h2>Cadastro de Bilhete</h2>
+
+        <form id="formBilhete">
+
+            <label>Nome do Passageiro</label>
+            <input type="text" id="nome"
+                   maxlength="100" required>
+
+            <label>Documento</label>
+            <input type="text" id="documento"
+                   maxlength="40" required>
+
+            <label>Código do Bilhete</label>
+            <input type="text" id="codigo"
+                   maxlength="40" required>
+
+            <label>Número do Voo</label>
+            <input type="text" id="voo"
+                   maxlength="20" required>
+
+            <label>Origem</label>
+            <input type="text" id="origem"
+                   maxlength="80" required>
+
+            <label>Destino</label>
+            <input type="text" id="destino"
+                   maxlength="80" required>
+
+            <label>Data da Viagem</label>
+            <input type="date" id="data" required>
+
+            <label>Classe</label>
+            <select id="classe" required>
+                <option value="Económica">Económica</option>
+                <option value="Executiva">Executiva</option>
+            </select>
+
+            <button class="btn" type="submit">
+                Guardar Bilhete
+            </button>
+
+        </form>
+
+        <p id="mensagem" class="mensagem"></p>
+
+    </section>
+
+    <section id="consulta" class="pagina">
+
+        <h2>Consultar Bilhete</h2>
+
+        <label>Código do Bilhete</label>
+        <input type="text" id="pesquisaCodigo">
+
+        <label>Documento</label>
+        <input type="text" id="pesquisaDocumento">
+
+        <button class="btn" onclick="consultarBilhete()">
+            Consultar
+        </button>
+
+        <div id="resultado"></div>
+
+    </section>
+
+    <section id="destinos" class="pagina">
+
+        <h2>Destinos de Moçambique</h2>
+
+        <p>
+            Explore o interior e a costa de Moçambique.
+            A LAM liga as principais cidades e regiões do país.
+        </p>
+
+        <img class="hero-img"
+             src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80"
+             alt="Avião da LAM em voo">
+
+        <div class="slider" id="sliderDestinos"></div>
+
+        <h3 style="color:#063b70; margin-top:20px;">Os nossos aviões</h3>
+
+        <div class="galeria">
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1556388158-158ea1618722?w=600&q=80"
+                     alt="Avião comercial">
+                <p>Frota LAM</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600&q=80"
+                     alt="Avião a descolar">
+                <p>Rotas nacionais</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&q=80"
+                     alt="Avião no céu">
+                <p>Voos regulares</p>
+            </div>
+
+        </div>
+
+        <h3 style="color:#063b70; margin-top:25px;">Lugares para visitar no interior</h3>
+
+        <div class="galeria" id="galeriaDestinos">
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80"
+                     alt="Vida selvagem em safári">
+                <p>Parque Nacional da Gorongosa</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80"
+                     alt="Safári no interior">
+                <p>Niassa Reserve</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=600&q=80"
+                     alt="Cachoeira e natureza">
+                <p>Chimanimani</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80"
+                     alt="Praia de Moçambique">
+                <p>Ponta do Ouro</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80"
+                     alt="Montanhas de Moçambique">
+                <p>Serra da Gurúé</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80"
+                     alt="Lago e paisagem">
+                <p>Vale do Zambeze</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=600&q=80"
+                     alt="Ilhas e arquipélago">
+                <p>Arquipélago de Bazaruto</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&q=80"
+                     alt="Ilha tropical">
+                <p>Ilhas Quirimbas</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600&q=80"
+                     alt="Praia e mar">
+                <p>Inhambane</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=80"
+                     alt="Montanhas e nevoeiro">
+                <p>Chimoio e Manica</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80"
+                     alt="Floresta densa">
+                <p>Lichinga (Planalto)</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80"
+                     alt="Paisagem rural">
+                <p>Tete e Cahora Bassa</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=600&q=80"
+                     alt="Costa e oceano">
+                <p>Beira e Sofala</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=600&q=80"
+                     alt="Natureza selvagem">
+                <p>Parque do Zinave</p>
+            </div>
+
+            <div class="cartao">
+                <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600&q=80"
+                     alt="Rio e natureza">
+                <p>Rio Save e Machangulo</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>Projeto demonstrativo - LAM Moçambique</p>
+</footer>
+
+<script>
+
+    // MUDAR DE PÁGINA
+    function mostrar(pagina) {
+
+        document.querySelectorAll(".pagina")
+            .forEach(secao => {
+                secao.classList.remove("ativa");
+            });
+
+        document.getElementById(pagina)
+            .classList.add("ativa");
+    }
+
+
+    // OBTER BILHETES GUARDADOS
+    function obterBilhetes() {
+
+        try {
+            const dados = localStorage.getItem("bilhetesLAM");
+
+            if (!dados) return [];
+
+            const bilhetes = JSON.parse(dados);
+
+            return Array.isArray(bilhetes) ? bilhetes : [];
+
+        } catch (erro) {
+            console.error("Erro ao ler os bilhetes:", erro);
+            return [];
+        }
+    }
+
+
+    // NORMALIZAR TEXTO
+    function normalizar(valor) {
+        return String(valor).trim().toLowerCase();
+    }
+
+
+    // GUARDAR BILHETE
+    document.getElementById("formBilhete")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const mensagem = document.getElementById("mensagem");
+
+            const novoBilhete = {
+                nome: document.getElementById("nome").value.trim(),
+                documento: document.getElementById("documento").value.trim(),
+                codigo: document.getElementById("codigo").value.trim(),
+                voo: document.getElementById("voo").value.trim(),
+                origem: document.getElementById("origem").value.trim(),
+                destino: document.getElementById("destino").value.trim(),
+                data: document.getElementById("data").value,
+                classe: document.getElementById("classe").value
+            };
+
+            // VERIFICAR CAMPOS VAZIOS
+            if (Object.values(novoBilhete).some(valor => !valor)) {
+
+                mensagem.textContent = "Preencha todos os campos!";
+                mensagem.className = "mensagem erro";
+
+                return;
+            }
+
+            // VERIFICAR ORIGEM E DESTINO
+            if (normalizar(novoBilhete.origem) ===
+                normalizar(novoBilhete.destino)) {
+
+                mensagem.textContent =
+                    "A origem e o destino não podem ser iguais.";
+
+                mensagem.className = "mensagem erro";
+
+                return;
+            }
+
+            // VERIFICAR DATA
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const dataViagem = new Date(
+                novoBilhete.data + "T00:00:00"
+            );
+
+            if (dataViagem < hoje) {
+
+                mensagem.textContent =
+                    "A data da viagem não pode estar no passado.";
+
+                mensagem.className = "mensagem erro";
+
+                return;
+            }
+
+            const bilhetes = obterBilhetes();
+
+            // VERIFICAR CÓDIGO DUPLICADO
+            const duplicado = bilhetes.some(b =>
+                normalizar(b.codigo) ===
+                normalizar(novoBilhete.codigo)
+            );
+
+            if (duplicado) {
+
+                mensagem.textContent =
+                    "Este código já está registado!";
+
+                mensagem.className = "mensagem erro";
+
+                return;
+            }
+
+            // GUARDAR
+            try {
+
+                bilhetes.push(novoBilhete);
+
+                localStorage.setItem(
+                    "bilhetesLAM",
+                    JSON.stringify(bilhetes)
+                );
+
+                mensagem.textContent =
+                    "Bilhete registado com sucesso!";
+
+                mensagem.className = "mensagem sucesso";
+
+                this.reset();
+
+            } catch (erro) {
+
+                mensagem.textContent =
+                    "Não foi possível guardar o bilhete.";
+
+                mensagem.className = "mensagem erro";
+
+                console.error(erro);
+            }
+
+        });
+
+
+    // SLIDER DE DESTINOS
+    (function() {
+
+        const slider = document.getElementById("sliderDestinos");
+        const cartoes = document.querySelectorAll("#galeriaDestinos .cartao");
+
+        if (!slider || cartoes.length === 0) return;
+
+        let indice = 0;
+        let timer = null;
+
+        // CRIAR SLIDES A PARTIR DOS CARTÕES
+        cartoes.forEach(cartao => {
+
+            const img = cartao.querySelector("img");
+            const texto = cartao.querySelector("p");
+
+            const slide = document.createElement("div");
+            slide.className = "slide";
+
+            const imagem = document.createElement("img");
+            imagem.src = img.src;
+            imagem.alt = img.alt;
+
+            const legenda = document.createElement("div");
+            legenda.className = "slide-legenda";
+            legenda.textContent = texto.textContent;
+
+            slide.appendChild(imagem);
+            slide.appendChild(legenda);
+            slider.appendChild(slide);
+        });
+
+        const slides = slider.querySelectorAll(".slide");
+
+        // CRIAR BOTÕES E PONTOS
+        const btnAnt = document.createElement("button");
+        btnAnt.className = "slider-btn ant";
+        btnAnt.textContent = "‹";
+        btnAnt.onclick = () => mover(-1);
+
+        const btnProx = document.createElement("button");
+        btnProx.className = "slider-btn prox";
+        btnProx.textContent = "›";
+        btnProx.onclick = () => mover(1);
+
+        const dots = document.createElement("div");
+        dots.className = "slider-dots";
+
+        slides.forEach((_, i) => {
+            const dot = document.createElement("button");
+            dot.className = "dot";
+            dot.onclick = () => irPara(i);
+            dots.appendChild(dot);
+        });
+
+        slider.appendChild(btnAnt);
+        slider.appendChild(btnProx);
+        slider.appendChild(dots);
+
+        const elementosDot = dots.querySelectorAll(".dot");
+
+        function mostrarSlide() {
+            slides.forEach((s, i) => {
+                s.classList.toggle("ativa", i === indice);
+                elementosDot[i].classList.toggle("ativa", i === indice);
+            });
+        }
+
+        function mover(passo) {
+            indice = (indice + passo + slides.length) % slides.length;
+            mostrarSlide();
+            reiniciarTimer();
+        }
+
+        function irPara(i) {
+            indice = i;
+            mostrarSlide();
+            reiniciarTimer();
+        }
+
+        function reiniciarTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => mover(1), 4000);
+        }
+
+        mostrarSlide();
+        reiniciarTimer();
+
+    })();
+
+
+    // CONSULTAR BILHETE
+    function consultarBilhete() {
+
+        const codigo = normalizar(
+            document.getElementById("pesquisaCodigo").value
+        );
+
+        const documento = normalizar(
+            document.getElementById("pesquisaDocumento").value
+        );
+
+        const resultado = document.getElementById("resultado");
+
+        if (!codigo || !documento) {
+
+            resultado.textContent =
+                "Introduza o código e o documento.";
+
+            return;
+        }
+
+        const bilhetes = obterBilhetes();
+
+        const encontrado = bilhetes.find(b =>
+            normalizar(b.codigo) === codigo &&
+            normalizar(b.documento) === documento
+        );
+
+        if (encontrado) {
+
+            // CRIAR ELEMENTOS SEM INSERIR HTML DOS DADOS
+            resultado.replaceChildren();
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = "Bilhete Encontrado";
+
+            resultado.appendChild(titulo);
+
+            const campos = [
+                ["Passageiro", encontrado.nome],
+                ["Documento", encontrado.documento],
+                ["Código", encontrado.codigo],
+                ["Voo", encontrado.voo],
+                ["Origem", encontrado.origem],
+                ["Destino", encontrado.destino],
+                ["Data", encontrado.data],
+                ["Classe", encontrado.classe],
+                ["Estado", "Registo demonstrativo"]
+            ];
+
+            campos.forEach(([nome, valor]) => {
+
+                const paragrafo = document.createElement("p");
+                const forte = document.createElement("strong");
+
+                forte.textContent = nome + ": ";
+
+                paragrafo.appendChild(forte);
+                paragrafo.appendChild(
+                    document.createTextNode(String(valor ?? ""))
+                );
+
+                resultado.appendChild(paragrafo);
+
+            });
+
+            const botao = document.createElement("button");
+
+            botao.textContent = "Imprimir";
+            botao.className = "btn nao-imprimir";
+            botao.style.marginTop = "15px";
+
+            botao.onclick = () => window.print();
+
+            resultado.appendChild(botao);
+
+        } else {
+
+            resultado.textContent =
+                "Bilhete não encontrado. Verifique os dados.";
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
